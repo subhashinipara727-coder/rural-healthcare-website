@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Rural Healthcare Connect - Smart Rural Healthcare Platform connecting villages with nearby hospitals, doctors, online appointments, emergency services, and bilingual Telugu/English health awareness." />
+  <title>Rural Healthcare Connect | Quality Healthcare for Every Village</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+  <!-- Optional External Libraries (App automatically falls back to lightweight SVG Maps & Charts offline or in Low-Internet Mode) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <a href="#app-main" class="skip-link">Skip to main content</a>
+
+  <!-- Top Utility Bar -->
+  <div class="utility-bar" role="region" aria-label="Accessibility and quick tools">
+    <div class="container utility-inner">
+      <div class="utility-left">
+        <span class="demo-pill" title="Sample directories use clearly marked hackathon demo data">
+          <span class="dot"></span>
+          <span data-i18n="utility.demoNotice">Hackathon Demo Mode • Sample Regional Directory</span>
+        </span>
+        <span id="low-net-banner" class="low-net-badge hidden">
+          ⚡ <span data-i18n="utility.lowInternetActive">Low-Internet Mode Active (Lightweight)</span>
+        </span>
+      </div>
+      <div class="utility-actions">
+        <button id="btn-low-internet" class="util-btn" type="button" title="Toggle Low-Internet Lightweight Mode">
+          📶 <span data-i18n="utility.lowInternet">Low-Internet Mode</span>
+        </button>
+        <button id="btn-voice-nav" class="util-btn util-voice" type="button" title="Telugu & English Voice Navigation">
+          🎙️ <span data-i18n="utility.voiceNav">Telugu Voice</span>
+        </button>
+        <button id="btn-lang-toggle" class="util-btn util-lang" type="button" aria-label="Switch Language">
+          🌐 <span id="lang-label">తెలుగు / EN</span>
+        </button>
+        <a href="tel:112" class="util-btn util-emergency">
+          🚨 <span data-i18n="utility.call112">Emergency: 112</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header / Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" data-route="home">
+        <img src="/assets/logo.svg" alt="Rural Healthcare Connect Logo" class="brand-logo" width="42" height="42" />
+        <div class="brand-text">
+          <span class="brand-name">Rural Healthcare Connect</span>
+          <span class="brand-sub" data-i18n="brand.tagline">Smart Rural Health Platform</span>
+        </div>
+      </a>
+
+      <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="#home" class="nav-link" data-route="home" data-i18n="nav.home">Home</a>
+        <a href="#hospitals" class="nav-link" data-route="hospitals" data-i18n="nav.hospitals">Hospitals</a>
+        <a href="#doctors" class="nav-link" data-route="doctors" data-i18n="nav.doctors">Doctors</a>
+        <a href="#booking" class="nav-link" data-route="booking" data-i18n="nav.booking">Book</a>
+        <a href="#emergency" class="nav-link nav-emergency" data-route="emergency" data-i18n="nav.emergency">Emergency</a>
+        <a href="#awareness" class="nav-link" data-route="awareness" data-i18n="nav.awareness">Awareness</a>
+        <a href="#schemes" class="nav-link" data-route="schemes" data-i18n="nav.schemes">Schemes</a>
+
+        <div class="nav-dropdown">
+          <button type="button" class="nav-link dropdown-trigger" id="more-menu-btn" aria-expanded="false">
+            <span data-i18n="nav.services">Services</span> ▾
+          </button>
+          <div class="dropdown-menu" id="more-menu">
+            <a href="#pharmacies" class="dropdown-item" data-route="pharmacies">💊 <span data-i18n="nav.pharmacies">Medicine & Pharmacies</span></a>
+            <a href="#camps" class="dropdown-item" data-route="camps">⛺ <span data-i18n="nav.camps">Health Camps</span></a>
+            <a href="#stats" class="dropdown-item" data-route="stats">📊 <span data-i18n="nav.stats">Rural Health Stats</span></a>
+            <a href="#about" class="dropdown-item" data-route="about">ℹ️ <span data-i18n="nav.about">About Us</span></a>
+            <a href="#contact" class="dropdown-item" data-route="contact">✉️ <span data-i18n="nav.contact">Contact & FAQ</span></a>
+          </div>
+        </div>
+
+        <div class="nav-user-group">
+          <button id="btn-notifications" class="icon-btn" type="button" title="Health Alerts & Notifications" aria-label="Notifications">
+            🔔 <span id="notif-badge" class="badge-count hidden">0</span>
+          </button>
+          <a href="#dashboard" id="nav-dashboard-link" class="btn btn-outline btn-sm hidden" data-route="dashboard">
+            👤 <span id="nav-user-name">Dashboard</span>
+          </a>
+          <a href="#admin" id="nav-admin-link" class="btn btn-green btn-sm hidden" data-route="admin">
+            🛡️ <span data-i18n="nav.admin">Admin</span>
+          </a>
+          <button id="btn-auth-open" class="btn btn-primary btn-sm" type="button" data-i18n="nav.login">Login / Register</button>
+          <button id="btn-logout" class="btn btn-ghost btn-sm hidden" type="button" data-i18n="nav.logout">Logout</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Voice Navigation Status Bar -->
+  <div id="voice-bar" class="voice-bar hidden" role="dialog" aria-label="Telugu Voice Navigation">
+    <div class="container voice-bar-inner">
+      <div class="voice-status">
+        <span class="voice-pulse">🎙️</span>
+        <div>
+          <strong id="voice-status-title" data-i18n="voice.title">Telugu & English Voice Navigation</strong>
+          <p id="voice-transcript" class="text-sm">Say e.g. "ఆసుపత్రులు" (Hospitals), "డాక్టర్లు" (Doctors), "అత్యవసర" (Emergency), "పథకాలు" (Schemes), "బుకింగ్" (Book)</p>
+        </div>
+      </div>
+      <div class="voice-quick-chips">
+        <button type="button" class="chip-btn" data-voice-cmd="hospitals">🏥 ఆసుపత్రులు (Hospitals)</button>
+        <button type="button" class="chip-btn" data-voice-cmd="doctors">🩺 డాక్టర్లు (Doctors)</button>
+        <button type="button" class="chip-btn" data-voice-cmd="booking">📅 బుకింగ్ (Book)</button>
+        <button type="button" class="chip-btn" data-voice-cmd="emergency">🚨 అత్యవసర (112)</button>
+        <button type="button" class="chip-btn" data-voice-cmd="awareness">📖 ఆరోగ్యం (Awareness)</button>
+        <button type="button" class="chip-btn" data-voice-cmd="schemes">🏛️ పథకాలు (Schemes)</button>
+      </div>
+      <div class="voice-controls">
+        <button id="btn-voice-listen" type="button" class="btn btn-primary btn-sm">🎙️ Speak Now</button>
+        <button id="btn-voice-close" type="button" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main View Outlet -->
+  <main id="app-main" class="app-main" tabindex="-1">
+    <div class="container loading-state">
+      <div class="spinner"></div>
+      <p>Loading Rural Healthcare Connect...</p>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">
+          <img src="/assets/logo.svg" alt="Rural Healthcare Connect" width="38" height="38" />
+          <div>
+            <h3>Rural Healthcare Connect</h3>
+            <p class="text-sm">Smart Rural Healthcare Platform</p>
+          </div>
+        </div>
+        <p class="footer-desc" data-i18n="footer.about">
+          Empowering villages with digital access to nearby hospitals, verified schedules, online appointments, emergency response, and bilingual health education.
+        </p>
+        <div class="social-links" aria-label="Social Media">
+          <a href="#contact" data-route="contact" title="Facebook Community">Facebook</a>
+          <a href="#contact" data-route="contact" title="WhatsApp Health Desk">WhatsApp</a>
+          <a href="#contact" data-route="contact" title="YouTube Health Videos">YouTube</a>
+          <a href="#contact" data-route="contact" title="X / Twitter Updates">X</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-i18n="footer.quickLinks">Quick Access</h4>
+        <ul class="footer-links">
+          <li><a href="#hospitals" data-route="hospitals" data-i18n="nav.hospitals">Find Nearby Hospitals</a></li>
+          <li><a href="#doctors" data-route="doctors" data-i18n="nav.doctors">Find a Doctor</a></li>
+          <li><a href="#booking" data-route="booking" data-i18n="nav.booking">Book Appointment</a></li>
+          <li><a href="#pharmacies" data-route="pharmacies" data-i18n="nav.pharmacies">Medicine & Pharmacy Locator</a></li>
+          <li><a href="#camps" data-route="camps" data-i18n="nav.camps">Healthcare Camps</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-i18n="footer.community">Community & Care</h4>
+        <ul class="footer-links">
+          <li><a href="#awareness" data-route="awareness" data-i18n="nav.awareness">Health Awareness (EN / తెలుగు)</a></li>
+          <li><a href="#schemes" data-route="schemes" data-i18n="nav.schemes">Govt. Healthcare Schemes</a></li>
+          <li><a href="#stats" data-route="stats" data-i18n="nav.stats">Rural Health Statistics</a></li>
+          <li><a href="#about" data-route="about" data-i18n="nav.about">About Us</a></li>
+          <li><a href="#contact" data-route="contact" data-i18n="nav.contact">Contact & FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 data-i18n="footer.helpline">Emergency & Support</h4>
+        <ul class="footer-contact">
+          <li>🚨 National Emergency: <a href="tel:112"><strong>112</strong></a></li>
+          <li>🚑 Ambulance Service: <a href="tel:108"><strong>108</strong></a></li>
+          <li>📞 Rural Health Helpline: <a href="tel:104"><strong>104</strong></a></li>
+          <li>✉️ support@ruralhealthconnect.org</li>
+          <li>📍 Rural Health Hub, Medak & Siddipet Belt (Demo)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container footer-bottom-inner">
+        <p>© 2026 Rural Healthcare Connect. Built for accessible village healthcare.</p>
+        <p class="text-xs">Disclaimer: Sample hospitals/doctors marked as Demo Data are for hackathon demonstration. For real medical emergencies, dial 112 or 108 immediately.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Patient & Admin Access</h2>
+        <button type="button" class="modal-close" id="auth-modal-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-tab="login" data-i18n="auth.login">Login</button>
+        <button type="button" class="auth-tab" data-auth-tab="register" data-i18n="auth.register">Register</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="demo-creds-box">
+          <p class="text-xs"><strong>Hackathon Demo Accounts:</strong></p>
+          <div class="demo-btn-row">
+            <button type="button" class="btn btn-outline btn-xs" id="fill-demo-patient">Fill Demo Patient</button>
+            <button type="button" class="btn btn-green btn-xs" id="fill-demo-admin">Fill Demo Admin</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input id="login-email" type="email" required placeholder="e.g. ravi.kumar@village.demo" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" required placeholder="Enter password" />
+        </div>
+        <p id="login-error" class="form-error hidden"></p>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="reg-name">Full Name *</label>
+            <input id="reg-name" type="text" required placeholder="Enter your name" />
+          </div>
+          <div class="form-group">
+            <label for="reg-phone">Mobile Number *</label>
+            <input id="reg-phone" type="tel" required placeholder="10-digit number" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="reg-email">Email Address *</label>
+            <input id="reg-email" type="email" required placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (min 6 chars) *</label>
+            <input id="reg-password" type="password" required minlength="6" placeholder="Create password" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="reg-village">Village / Town</label>
+            <input id="reg-village" type="text" placeholder="e.g. Narsapur" />
+          </div>
+          <div class="form-group">
+            <label for="reg-district">District</label>
+            <input id="reg-district" type="text" placeholder="e.g. Medak" />
+          </div>
+        </div>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="reg-age">Age</label>
+            <input id="reg-age" type="number" min="1" max="120" placeholder="Age" />
+          </div>
+          <div class="form-group">
+            <label for="reg-gender">Gender</label>
+            <select id="reg-gender">
+              <option value="">Select</option>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reg-blood">Blood Group</label>
+            <select id="reg-blood">
+              <option value="">Select</option>
+              <option value="O+">O+</option><option value="O-">O-</option>
+              <option value="A+">A+</option><option value="A-">A-</option>
+              <option value="B+">B+</option><option value="B-">B-</option>
+              <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+        </div>
+        <p id="register-error" class="form-error hidden"></p>
+        <button type="submit" class="btn btn-green btn-block">Create Patient Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Doctor Detail Modal -->
+  <div id="doctor-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="doctor-modal-title">Doctor Profile</h2>
+        <button type="button" class="modal-close" id="doctor-modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="doctor-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Notifications Drawer -->
+  <div id="notif-drawer" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Health Notifications">
+    <div class="drawer-panel">
+      <div class="modal-header">
+        <h3>🔔 <span data-i18n="notif.title">Health Alerts & Reminders</span></h3>
+        <button type="button" class="modal-close" id="notif-close">✕</button>
+      </div>
+      <div class="drawer-actions">
+        <button type="button" id="btn-enable-browser-notif" class="btn btn-outline btn-xs">Enable Browser Alerts</button>
+      </div>
+      <div id="notif-list" class="notif-list"></div>
+    </div>
+  </div>
+
+  <!-- Floating AI Healthcare Assistant -->
+  <div class="ai-launcher-wrap">
+    <button id="ai-toggle-btn" class="ai-launcher" type="button" aria-label="Open AI Healthcare Assistant">
+      🤖 <span data-i18n="ai.launcher">AI Health Assistant</span>
+    </button>
+  </div>
+
+  <aside id="ai-panel" class="ai-panel hidden" role="dialog" aria-label="AI Healthcare Assistant">
+    <div class="ai-header">
+      <div>
+        <strong>🤖 Rural Health AI Assistant</strong>
+        <span class="ai-sub" data-i18n="ai.subtitle">General Health Info (EN / తెలుగు)</span>
+      </div>
+      <button type="button" id="ai-close-btn" class="modal-close" aria-label="Close Assistant">✕</button>
+    </div>
+    <div class="ai-disclaimer">
+      ⚠️ <span data-i18n="ai.disclaimer">Provides general health information only. Does NOT provide medical diagnoses or replace a doctor. For emergencies call 112.</span>
+    </div>
+    <div id="ai-messages" class="ai-messages"></div>
+    <div class="ai-suggestions">
+      <button type="button" class="chip-btn" data-ai-q="Fever and body ache guidance">🤒 Fever Info</button>
+      <button type="button" class="chip-btn" data-ai-q="How to use Ayushman Bharat PM-JAY?">🏛️ PM-JAY</button>
+      <button type="button" class="chip-btn" data-ai-q="తెలుగులో శుభ్రమైన త్రాగునీరు జాగ్రత్తలు">💧 నీరు (TE)</button>
+      <button type="button" class="chip-btn" data-ai-q="Maternal care & vaccination tips">🤰 Maternal</button>
+    </div>
+    <form id="ai-form" class="ai-input-row">
+      <input id="ai-input" type="text" placeholder="Ask general health or scheme question..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </aside>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/maps.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/assistant.js"></script>
+  <script src="/js/pages.js"></script>
+  <script src="/js/dashboards.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "rural-healthcare-connect",
+  "version": "1.0.0",
+  "description": "Rural Healthcare Connect - Smart Rural Healthcare Platform connecting villages with hospitals, doctors, appointments, emergency services, and bilingual health awareness.",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "keywords": [
+    "rural-healthcare",
+    "telemedicine",
+    "hackathon",
+    "telugu",
+    "appointments",
+    "emergency"
+  ],
+  "license": "MIT"
+}
